@@ -139,7 +139,7 @@ final class AlertManager: NSObject, WKScriptMessageHandler {
             completion?(false)
             return
         }
-        let req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
+        var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
         req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
 
         URLSession.shared.dataTask(with: req) { [weak self] data, response, _ in

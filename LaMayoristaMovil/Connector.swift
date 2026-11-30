@@ -20,7 +20,7 @@ final class Connector {
             completion(false)
             return
         }
-        let req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout)
+        var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout)
         req.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
         URLSession.shared.dataTask(with: req) { data, response, _ in
             guard let http = response as? HTTPURLResponse, http.statusCode == 200,

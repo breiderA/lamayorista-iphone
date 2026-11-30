@@ -50,7 +50,7 @@ final class Rendezvous {
             return
         }
 
-        let request = URLRequest(url: endpoint, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10)
+        var request = URLRequest(url: endpoint, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10)
         request.setValue("application/x-ndjson", forHTTPHeaderField: "Accept")
         request.setValue("LMTMovil-iOS/3.5.1", forHTTPHeaderField: "User-Agent")
 
