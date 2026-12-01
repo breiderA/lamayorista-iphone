@@ -52,7 +52,7 @@ final class Rendezvous {
 
         var request = URLRequest(url: endpoint, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10)
         request.setValue("application/x-ndjson", forHTTPHeaderField: "Accept")
-        request.setValue("LMTMovil-iOS/3.5.1", forHTTPHeaderField: "User-Agent")
+        request.setValue("LMTMovil-iOS/3.5.4", forHTTPHeaderField: "User-Agent")
 
         URLSession.shared.dataTask(with: request) { data, response, error in
             var result = Lookup()
