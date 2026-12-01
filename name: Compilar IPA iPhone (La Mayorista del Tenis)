@@ -1,0 +1,64 @@
+name: Compilar IPA iPhone (La Mayorista del Tenis)
+
+on:
+  push:
+    branches: [ "**" ]
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    name: Generar LaMayoristaMovil.ipa
+    runs-on: macos-latest
+    steps:
+      - name: Descargar código del repositorio
+        uses: actions/checkout@v4
+
+      - name: Compilar aplicación iOS en Xcode (sin requerir certificado de pago)
+        run: |
+          set -e
+          if [ -d "iphone/LaMayoristaMovil.xcodeproj" ]; then
+            cd iphone
+          fi
+          # La salida se guarda en un archivo: si la compilación falla, los
+          # errores de Swift se copian al resumen del trabajo (se leen sin
+          # iniciar sesión) para poder ver qué salió mal.
+          set +e
+          xcodebuild \
+            -project LaMayoristaMovil.xcodeproj \
+            -scheme LaMayoristaMovil \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            clean build 2>&1 | tee build.log
+          BUILD_STATUS=${PIPESTATUS[0]}
+          set -e
+          if [ "$BUILD_STATUS" != "0" ]; then
+            {
+              echo "### La compilación falló"
+              echo ""
+              echo '```'
+              grep -E "error:" build.log | head -n 40 || echo "(sin líneas de error)"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::La compilación de Xcode falló (código $BUILD_STATUS). Los errores están en el resumen."
+            exit "$BUILD_STATUS"
+          fi
+
+          APP_PATH=$(find build -name "LaMayoristaMovil.app" -type d | head -n 1)
+          echo "App compilada en: $APP_PATH"
+          rm -rf Payload LaMayoristaMovil.ipa
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/LaMayoristaMovil.app
+          zip -qry LaMayoristaMovil.ipa Payload
+          ls -lh LaMayoristaMovil.ipa
+
+      - name: Subir archivo LaMayoristaMovil.ipa listo para descargar
+        uses: actions/upload-artifact@v4
+        with:
+          name: LaMayoristaMovil-iPhone-IPA
+          path: "**/LaMayoristaMovil.ipa"
+          if-no-files-found: error
